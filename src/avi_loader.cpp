@@ -17,8 +17,8 @@ namespace avi_loader
 			REL::safe_fill(address, REL::NOP, 2);
 		}
 
-		static inline void pre_patch() { logger::debug("Installing LoadForm result patch..."); }
-		static inline void post_patch() { logger::info("Installed LoadForm result patch."); }
+		static inline void pre_patch() { logger::debug("Installing LoadFormResultPatch..."); }
+		static inline void post_patch() { logger::info("🪝 Installed LoadFormResultPatch"); }
 	};
 
 	/// Same as LoadFormResultPatchAE. Here `mov al, 1` is shared with other record types,
@@ -35,11 +35,11 @@ namespace avi_loader
 			REL::safe_write(address + 1, std::uint8_t{ 0x39 });
 		}
 
-		static inline void pre_patch() { logger::debug("Installing LoadForm result patch..."); }
-		static inline void post_patch() { logger::info("Installed LoadForm result patch."); }
+		static inline void pre_patch() { logger::debug("Installing LoadFormResultPatch..."); }
+		static inline void post_patch() { logger::info("🪝 Installed LoadFormResultPatch"); }
 	};
 
-	/// The LoadForm call for ActorValueInfo records in ActorValueList Load.
+	/// The LoadForm call for ActorValueInfo records in TESDataHandler LoadData.
 	struct LoadForm
 	{
 		static inline constexpr REL::VariantID     relocation{ 13654, 13763, 0x180B80 };
@@ -53,8 +53,7 @@ namespace avi_loader
 		static bool thunk(RE::TESForm* form, RE::TESFile* file)
 		{
 			if (form) {
-				const auto existing = form->As<RE::ActorValueInfo>();
-				return existing ? load(existing, file) : func(form, file);
+				return func(form, file);
 			}
 
 			const auto avi = RE::IFormFactory::Create<RE::ActorValueInfo>();
@@ -63,40 +62,32 @@ namespace avi_loader
 				return false;
 			}
 
-			const auto result = load(avi, file);
-			RE::TESDataHandler::GetSingleton()->AddFormToDataHandler(avi);
-			logger::info("Loaded new ActorValueInfo {} from {}", *avi, file->GetFilename());
-			return result;
-		}
-
-		// The game reads `AVSK` only into an existing skill block, which new forms don't have.
-		static bool load(RE::ActorValueInfo* avi, RE::TESFile* file)
-		{
-			if (avi->skill) {
-				return func(avi, file);
-			}
-
-			avi->skill = new RE::ActorValueInfo::Skill{ std::numeric_limits<float>::quiet_NaN() };  // useMult
+			avi->skill = new RE::ActorValueInfo::Skill{ .useMult = std::numeric_limits<float>::quiet_NaN() };
 
 			const auto result = func(avi, file);
 
-			// No `AVSK` in the record.
 			if (std::isnan(avi->skill->useMult)) {
 				delete avi->skill;
 				avi->skill = nullptr;
 			}
 
+			RE::TESDataHandler::GetSingleton()->AddFormToDataHandler(avi);
+			if (result) {
+				logger::info("Loaded new ActorValueInfo {} from {}", *avi, file->GetFilename());
+			} else {
+				logger::error("Failed to load new ActorValueInfo {} from {}", *avi, file->GetFilename());
+			}
 			return result;
 		}
 
 		static inline void pre_hook()
 		{
-			logger::debug("Installing LoadForm hook...");
+			logger::debug("Installing LoadForm...");
 			stl::install_patch<LoadFormResultPatchAE>();
 			stl::install_patch<LoadFormResultPatchSEVR>();
 		}
 
-		static inline void post_hook() { logger::info("Installed LoadForm hook."); }
+		static inline void post_hook() { logger::info("🪝 Installed LoadForm"); }
 
 		static inline REL::Relocation<decltype(thunk)> func;
 	};
@@ -117,10 +108,13 @@ namespace avi_loader
 			func(avi);
 		}
 
-		// Until the form is initialized, `associatedSkill` holds the form id from the record.
 		static void resolve_skills(RE::ActorValueInfo* avi)
 		{
 			const auto file = avi->GetFile();
+			
+			if (!file) { // dynamic form should already have resolved skill.
+				return;
+			}
 
 			std::vector<RE::BGSSkillPerkTreeNode*>        nodes{ avi->perkTree };
 			std::unordered_set<RE::BGSSkillPerkTreeNode*> visited;
@@ -140,8 +134,8 @@ namespace avi_loader
 			}
 		}
 
-		static inline void pre_hook() { logger::debug("Installing InitItem hook..."); }
-		static inline void post_hook() { logger::info("Installed InitItem hook."); }
+		static inline void pre_hook() { logger::debug("Installing InitItem..."); }
+		static inline void post_hook() { logger::info("🪝 Installed InitItem"); }
 
 		static inline REL::Relocation<decltype(thunk)> func;
 	};

@@ -32,8 +32,8 @@ namespace anam_fix
 			}
 		};
 
-		static inline void pre_patch() { logger::debug("Installing ANAM break patch..."); }
-		static inline void post_patch() { logger::info("Installed ANAM break patch."); }
+		static inline void pre_patch() { logger::debug("Installing AnamBreakPatch..."); }
+		static inline void post_patch() { logger::info("🪝 Installed AnamBreakPatch"); }
 	};
 
 	void install()

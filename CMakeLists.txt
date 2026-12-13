@@ -219,7 +219,7 @@ if (COPY_BUILD)
 	else ()
 		message(
 			WARNING
-			"Variable ${SkyrimPath} is not defined. Skipping post-build copy command."
+			"Variable Skyrim64Path is not defined. Skipping post-build copy command."
 		)
 	endif ()
 endif ()
