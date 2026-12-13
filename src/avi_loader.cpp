@@ -111,8 +111,8 @@ namespace avi_loader
 		static void resolve_skills(RE::ActorValueInfo* avi)
 		{
 			const auto file = avi->GetFile();
-			
-			if (!file) { // dynamic form should already have resolved skill.
+
+			if (!file) {  // dynamic form should already have resolved skill.
 				return;
 			}
 
