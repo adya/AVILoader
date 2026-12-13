@@ -9,7 +9,7 @@ namespace anam_fix
 	{
 		static inline constexpr REL::VariantID     relocation{ 26583, 27251, 0x3F36B0 };
 		static inline constexpr REL::VariantOffset offset{ 0x353, 0x344, 0x353 };
-		static inline constexpr Signature signature{ "E8 ?? ?? ?? ?? 49 83 BF 08 01 00 00 00 0F 84 98 00 00 00" };
+		static inline constexpr Signature          signature{ "E8 ?? ?? ?? ?? 49 83 BF 08 01 00 00 00 0F 84 98 00 00 00" };
 
 		static inline std::uintptr_t func;
 
